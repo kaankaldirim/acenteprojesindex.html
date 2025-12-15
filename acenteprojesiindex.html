@@ -49,6 +49,52 @@
             BarChart2: (props) => <Icon {...props} path={<><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></>} />
         };
 
+        // --- SUB COMPONENTS (Moved outside main component for stability) ---
+        
+        const StepCard = ({ color, step, title, text }) => {
+            // Renkleri manuel belirleyelim ki Tailwind CDN kaçırmasın
+            const borderColors = { blue: 'border-blue-500', green: 'border-green-500', purple: 'border-purple-500' };
+            const bgColors = { blue: 'bg-blue-500', green: 'bg-green-500', purple: 'bg-purple-500' };
+            const textColors = { blue: 'text-blue-500', green: 'text-green-500', purple: 'text-purple-500' };
+
+            return (
+                <div className={`bg-white p-5 rounded-xl shadow-lg border-l-8 ${borderColors[color]} relative`}>
+                    <div className={`absolute -left-3 top-5 w-6 h-6 ${bgColors[color]} rounded-full flex items-center justify-center text-white text-xs font-bold`}>{step}</div>
+                    <div className={`text-xs font-bold ${textColors[color]} uppercase tracking-wider mb-1`}>{title}</div>
+                    <div className="text-gray-800 font-medium">{text}</div>
+                </div>
+            );
+        };
+
+        const ArrowSeparator = () => (
+            <div className="flex justify-center"><Icons.ArrowRight className="text-gray-300 rotate-90 md:rotate-90" size={32} /></div>
+        );
+
+        const ResultCard = ({ color, icon: IconComp, title, text }) => {
+            const gradients = { 
+                blue: 'from-blue-600 to-blue-500', 
+                green: 'from-green-600 to-green-500', 
+                purple: 'from-purple-600 to-purple-500' 
+            };
+            const textLight = {
+                blue: 'text-blue-100',
+                green: 'text-green-100',
+                purple: 'text-purple-200'
+            };
+
+            return (
+                <div className={`bg-gradient-to-r ${gradients[color]} p-5 rounded-xl shadow-xl text-white relative`}>
+                    <div className="flex items-center gap-3">
+                        <IconComp className="text-white/90" size={32} />
+                        <div>
+                            <div className={`text-xs font-bold ${textLight[color]} uppercase tracking-wider mb-1`}>{title}</div>
+                            <div className="font-bold text-lg">{text}</div>
+                        </div>
+                    </div>
+                </div>
+            );
+        };
+
         // --- MAIN APPLICATION ---
         const Presentation = () => {
             const [currentSlide, setCurrentSlide] = useState(0);
@@ -174,14 +220,16 @@
                                     onClick={() => setActivePath(btn.id)}
                                     className={`p-6 rounded-2xl border-2 text-left transition-all flex items-center justify-between shadow-sm hover:shadow-md 
                                     ${activePath === btn.id 
-                                        ? `border-${btn.color}-500 bg-${btn.color}-50 ring-2 ring-${btn.color}-200` 
+                                        ? (btn.color === 'blue' ? 'border-blue-500 bg-blue-50 ring-2 ring-blue-200' : 
+                                           btn.color === 'green' ? 'border-green-500 bg-green-50 ring-2 ring-green-200' :
+                                           'border-purple-500 bg-purple-50 ring-2 ring-purple-200')
                                         : `border-gray-200 hover:border-${btn.color}-300 bg-white`}`}
                                 >
                                     <div>
                                         <div className="font-bold text-gray-800 text-lg">{btn.title}</div>
                                         <div className="text-sm text-gray-500">{btn.subtitle}</div>
                                     </div>
-                                    <Icons.ChevronRight className={`text-${btn.color}-500 ${activePath === btn.id ? 'opacity-100 translate-x-1' : 'opacity-0'} transition-all`} />
+                                    <Icons.ChevronRight className={`${btn.color === 'blue' ? 'text-blue-500' : btn.color === 'green' ? 'text-green-500' : 'text-purple-500'} ${activePath === btn.id ? 'opacity-100 translate-x-1' : 'opacity-0'} transition-all`} />
                                 </button>
                             ))}
                         </div>
@@ -224,29 +272,6 @@
                                     <ResultCard color="purple" icon={Icons.Lock} title="Sonuç & Ödül" text="Özel YKY Strateji Bültenine Erişim Hakkı" />
                                 </div>
                             )}
-                        </div>
-                    </div>
-                </div>
-            );
-
-            // Yardımcı Bileşenler
-            const StepCard = ({ color, step, title, text }) => (
-                <div className={`bg-white p-5 rounded-xl shadow-lg border-l-8 border-${color}-500 relative`}>
-                    <div className={`absolute -left-3 top-5 w-6 h-6 bg-${color}-500 rounded-full flex items-center justify-center text-white text-xs font-bold`}>{step}</div>
-                    <div className={`text-xs font-bold text-${color}-500 uppercase tracking-wider mb-1`}>{title}</div>
-                    <div className="text-gray-800 font-medium">{text}</div>
-                </div>
-            );
-            const ArrowSeparator = () => (
-                <div className="flex justify-center"><Icons.ArrowRight className="text-gray-300 rotate-90" size={32} /></div>
-            );
-            const ResultCard = ({ color, icon: IconComp, title, text }) => (
-                <div className={`bg-gradient-to-r from-${color}-600 to-${color}-500 p-5 rounded-xl shadow-xl text-white relative`}>
-                    <div className="flex items-center gap-3">
-                        <IconComp className="text-white/90" size={32} />
-                        <div>
-                            <div className={`text-xs font-bold text-${color}-100 uppercase tracking-wider mb-1`}>{title}</div>
-                            <div className="font-bold text-lg">{text}</div>
                         </div>
                     </div>
                 </div>
